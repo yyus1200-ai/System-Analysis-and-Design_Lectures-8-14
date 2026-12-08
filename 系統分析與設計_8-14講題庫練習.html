@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系統分析與設計 8–14 講題庫練習</title>
+  <style>
+    :root {
+      --primary: #0F4761;
+      --primary-light: #1a668a;
+      --primary-bg: #eef6fa;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 71, 97, 0.16);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .header-sub {
+      font-size: 0.85rem;
+      opacity: 0.86;
+      margin-top: 2px;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stat-pill {
+      background: rgba(255,255,255,0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .container {
+      max-width: 960px;
+      margin: 18px auto 60px;
+      padding: 0 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--primary-light); color: var(--primary); }
+    button.active, button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-light); color: #fff; }
+    button.danger { color: var(--err); border-color: #fecaca; }
+    button.danger:hover { background: var(--err-bg); border-color: var(--err); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-ch { background: var(--primary-bg); color: var(--primary); }
+    .badge-num { background: #f1f5f9; color: #334155; }
+    .badge-wrong { background: var(--err-bg); color: var(--err); }
+    .badge-done { background: var(--ok-bg); color: var(--ok); }
+    .q-stem {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0 0 16px;
+    }
+    .q-stem .q-label {
+      color: var(--primary);
+      margin-right: 4px;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: var(--primary-bg);
+      border-color: var(--primary-light);
+    }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: var(--err);
+    }
+    .answer-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+    .answer-box.ok-box { border-left-color: var(--ok); background: #f0fdf4; }
+    .answer-box.err-box { border-left-color: var(--err); background: #fef2f2; }
+    .answer-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .answer-box.ok-box .answer-title { color: var(--ok); }
+    .answer-box.err-box .answer-title { color: var(--err); }
+    .self-grade {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .shortcut-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+    }
+    .star-btn.starred {
+      background: var(--warn-bg);
+      border-color: #f59e0b;
+      color: var(--warn);
+    }
+    @media (max-width: 600px) {
+      .q-card { padding: 15px; }
+      .q-stem { font-size: 1rem; }
+      .shortcut-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>系統分析與設計 8–14 講題庫練習</h1>
+        <div class="header-sub">收錄第 8 至 14 講作業解答選擇題，共 70 題（每講 10 題）</div>
+      </div>
+      <div class="stats-bar" id="statsBar"></div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="panel">
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="chapterFilter">講次範圍</label>
+          <select id="chapterFilter">
+            <option value="all">全部講次（8–14 講，共 70 題）</option>
+            <option value="8">第八講（10 題）</option>
+            <option value="9">第九講（10 題）</option>
+            <option value="10">第十講（10 題）</option>
+            <option value="11">第十一講（10 題）</option>
+            <option value="12">第十二講（10 題）</option>
+            <option value="13">第十三講（10 題）</option>
+            <option value="14">第十四講（10 題）</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="scopeFilter">作答狀態</label>
+          <select id="scopeFilter">
+            <option value="all">全部題目</option>
+            <option value="unanswered">只看未作答</option>
+            <option value="wrong">只看錯題本</option>
+            <option value="starred">只看收藏題</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="btn-group">
+          <button id="modeQuizBtn" class="active">逐題練習</button>
+          <button id="modeListBtn">列表總覽</button>
+          <button id="shuffleBtn">隨機出題</button>
+          <button id="toggleAllAnsBtn" style="display:none;">全部展開解答</button>
+        </div>
+        <div class="btn-group">
+          <button id="resetProgressBtn" class="danger">重置作答紀錄</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mainArea"></div>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id":"sad_8_1","seq":1,"chapterNum":8,"chapterTitle":"第八講","label":"第 1 題","stem":"PlantUML、Mermaid 等 UML as Code（模型即程式碼）工具的主要優勢為何？（4.6.3）","options":["(A) 圖形一定不需要語法","(B) 無法搭配版本控制","(C) 文字來源可進行差異比較、版本控制與自動化產生圖形","(D) 只能在單機離線使用"],"correct":2,"ansLetter":"C","answer":"(C)。文字化模型能像程式碼一樣審查與追蹤變更，適合團隊協作及 CI 流程。"},{"id":"sad_8_2","seq":2,"chapterNum":8,"chapterTitle":"第八講","label":"第 2 題","stem":"由既有程式碼自動產生類別圖或模型，稱為什麼？（4.6.2）","options":["(A) 正向工程","(B) 逆向工程（Reverse Engineering）","(C) 資料正規化","(D) 需求基準化"],"correct":1,"ansLetter":"B","answer":"(B)。逆向工程從實作還原模型；正向工程則可由模型產生程式碼骨架。"},{"id":"sad_8_3","seq":3,"chapterNum":8,"chapterTitle":"第八講","label":"第 3 題","stem":"教材所述模型粒度控制最重要的判斷原則為何？（4.7.1）","options":["(A) 模型應服務明確目的與受眾，維護成本不應超過價值","(B) 所有圖一定要包含全部實作細節","(C) 每個專案都必須畫完 14 種圖","(D) 圖愈複雜愈專業"],"correct":0,"ansLetter":"A","answer":"(A)。建模應依決策目的與閱讀者調整抽象層次，避免過度建模。"},{"id":"sad_8_4","seq":4,"chapterNum":8,"chapterTitle":"第八講","label":"第 4 題","stem":"在 4+1 View Model（4+1 視角模型）中，Physical View（實體視角）主要關注什麼？（4.7.2）","options":["(A) 業務概念與類別","(B) 使用案例目標","(C) 模組原始碼組織","(D) 軟體到硬體節點與網路環境的映射"],"correct":3,"ansLetter":"D","answer":"(D)。實體視角用部署圖描述節點與配置；邏輯、程序及開發視角各有不同關注點。"},{"id":"sad_8_5","seq":5,"chapterNum":8,"chapterTitle":"第八講","label":"第 5 題","stem":"模型一致性維護中的 Single Source of Truth（單一事實來源）是指什麼？（4.7.3）","options":["(A) 每個圖各自重複定義同一元素","(B) 所有模型只能由一人閱讀","(C) 每個概念只有一個權威定義，其他模型引用該來源","(D) 禁止模型審查"],"correct":2,"ansLetter":"C","answer":"(C)。單一權威定義可降低多份模型各自修改而產生的不一致。"},{"id":"sad_8_6","seq":6,"chapterNum":8,"chapterTitle":"第八講","label":"第 6 題","stem":"Just Enough Modeling（足夠即可的輕量建模）最符合哪一項描述？（4.8.1）","options":["(A) 敏捷團隊完全禁止畫圖","(B) 只建立足以支援當前溝通與決策的模型","(C) 所有白板草圖都必須永久維護","(D) 模型細節必須超前多個 Sprint"],"correct":1,"ansLetter":"B","answer":"(B)。JEM 重視目的與時效，不以模型完整本身做為目標。"},{"id":"sad_8_7","seq":7,"chapterNum":8,"chapterTitle":"第八講","label":"第 7 題","stem":"Sprint Planning（衝刺規劃）階段，教材建議優先使用哪一組 UML 圖？（4.8.3）","options":["(A) 使用案例圖與活動圖","(B) 元件圖與部署圖","(C) 物件圖與設定圖","(D) 只有狀態機圖"],"correct":0,"ansLetter":"A","answer":"(A)。規劃階段以使用案例圖確認功能範圍，並以活動圖梳理業務流程。"},{"id":"sad_8_8","seq":8,"chapterNum":8,"chapterTitle":"第八講","label":"第 8 題","stem":"Technical Design Discussion（技術設計討論）階段，哪一組圖最適合確認物件結構與互動協議？（4.8.3）","options":["(A) 使用案例圖與部署圖","(B) 活動圖與設定圖","(C) 物件圖與套件圖","(D) 類別圖與循序圖"],"correct":3,"ansLetter":"D","answer":"(D)。類別圖呈現靜態結構，循序圖呈現訊息時序，兩者互補。"},{"id":"sad_8_9","seq":9,"chapterNum":8,"chapterTitle":"第八講","label":"第 9 題","stem":"Architecture Decision Record（架構決策記錄，ADR）最重要的是記錄什麼？（4.9.1）","options":["(A) 只記錄最後選項名稱","(B) 只保存會議出席名單","(C) 決策背景、選項、決定及其後果，說明為何如此決策","(D) 只列出程式碼行數"],"correct":2,"ansLetter":"C","answer":"(C)。ADR 的價值在保存架構決策脈絡與取捨，UML 圖可輔助說明元件或互動。"},{"id":"sad_8_10","seq":10,"chapterNum":8,"chapterTitle":"第八講","label":"第 10 題","stem":"技術交接文件若要讓接手者快速建立系統心智模型，教材優先建議哪一組視覺資料？（4.9.3）","options":["(A) 只提供公司組織圖","(B) 部署圖、元件圖、關鍵流程圖與資料模型類別圖","(C) 只提供首頁截圖","(D) 只提供測試人員名單"],"correct":1,"ansLetter":"B","answer":"(B)。這些圖分別呈現物理架構、模組依賴、核心流程與主要資料實體。"},{"id":"sad_9_1","seq":11,"chapterNum":9,"chapterTitle":"第九講","label":"第 1 題","stem":"Use Case Diagram（使用案例圖）中的 Actor（角色）代表什麼？（5.1.1）","options":["(A) 與系統互動的外部角色、系統或時間觸發器","(B) 系統內部的一個資料表","(C) 任一具體自然人的姓名","(D) 程式碼中的私有方法"],"correct":0,"ansLetter":"A","answer":"(A)。Actor 表示外部互動角色而非特定個人，同一人可扮演多種角色。"},{"id":"sad_9_2","seq":12,"chapterNum":9,"chapterTitle":"第九講","label":"第 2 題","stem":"某基本使用案例每次都必須執行「驗證使用者身分」，應使用哪一種關係？（5.1.1）","options":["(A) extend","(B) aggregation","(C) include","(D) composition"],"correct":2,"ansLetter":"C","answer":"(C)。include 用來抽取必然執行的共用步驟，基本使用案例指向被包含使用案例。"},{"id":"sad_9_3","seq":13,"chapterNum":9,"chapterTitle":"第九講","label":"第 3 題","stem":"「滿足促銷條件時才套用折扣」最適合建模為哪一種使用案例關係？（5.1.1）","options":["(A) include","(B) realization","(C) generalization","(D) extend"],"correct":3,"ansLetter":"D","answer":"(D)。extend 表示在特定條件下才插入的可選或例外行為。"},{"id":"sad_9_4","seq":14,"chapterNum":9,"chapterTitle":"第九講","label":"第 4 題","stem":"Domain Model（領域模型）通常屬於類別圖的哪一層次？（5.2.1、5.2.3）","options":["(A) 實作層","(B) 概念層","(C) 部署層","(D) 網路層"],"correct":1,"ansLetter":"B","answer":"(B)。領域模型著重業務概念、屬性與關係，不先加入程式語言與技術實作細節。"},{"id":"sad_9_5","seq":15,"chapterNum":9,"chapterTitle":"第九講","label":"第 5 題","stem":"Sequence Diagram（循序圖）的縱軸通常表示什麼？（5.3.1）","options":["(A) 由上而下推進的時間順序","(B) 物件的儲存容量","(C) 網路節點位置","(D) 類別的繼承深度"],"correct":0,"ansLetter":"A","answer":"(A)。循序圖以生命線橫向排列參與者，並沿縱軸由上而下閱讀訊息時序。"},{"id":"sad_9_6","seq":16,"chapterNum":9,"chapterTitle":"第九講","label":"第 6 題","stem":"循序圖的 alt Combined Fragment（替代組合片段）對應哪一種控制結構？（5.3.2）","options":["(A) 單純循序執行","(B) 無條件無限迴圈","(C) if-else 或多路條件分支","(D) 資料庫 JOIN"],"correct":2,"ansLetter":"C","answer":"(C)。alt 以守護條件選擇其中一個運算元；opt 則類似沒有 else 的單一 if。"},{"id":"sad_9_7","seq":17,"chapterNum":9,"chapterTitle":"第九講","label":"第 7 題","stem":"GRASP 的 Information Expert（資訊專家）原則建議將責任分配給誰？（5.3.3）","options":["(A) 職稱最高的人","(B) 最晚加入專案的人","(C) 完全沒有資料的類別","(D) 擁有完成該責任所需資訊最多的類別"],"correct":3,"ansLetter":"D","answer":"(D)。資訊專家原則以所需資訊的擁有者做為責任歸屬的重要判準。"},{"id":"sad_9_8","seq":18,"chapterNum":9,"chapterTitle":"第九講","label":"第 8 題","stem":"Activity Diagram（活動圖）中的 Swimlane（泳道）主要用途為何？（5.4.2）","options":["(A) 表示資料型別","(B) 將活動依角色、部門或系統分區，呈現責任歸屬","(C) 表示類別可見性","(D) 表示物件銷毀"],"correct":1,"ansLetter":"B","answer":"(B)。泳道讓流程步驟與執行責任對應，可清楚看到跨角色或跨部門交接。"},{"id":"sad_9_9","seq":19,"chapterNum":9,"chapterTitle":"第九講","label":"第 9 題","stem":"活動圖中 Fork 與 Join 節點的主要功能為何？（5.4.3）","options":["(A) 分開並行流程，再同步匯合","(B) 表示物件繼承","(C) 定義系統邊界","(D) 顯示資料表主鍵"],"correct":0,"ansLetter":"A","answer":"(A)。Fork 將一條控制流分成可並行執行的多條流，Join 等待相關流程後再匯合。"},{"id":"sad_9_10","seq":20,"chapterNum":9,"chapterTitle":"第九講","label":"第 10 題","stem":"Object Diagram（物件圖）最適合呈現什麼？（5.5）","options":["(A) 整個系統所有未來需求","(B) 程式碼編譯流程","(C) 某一時點的物件實例、屬性值與連結快照","(D) 雲端帳務報表"],"correct":2,"ansLetter":"C","answer":"(C)。物件圖是類別圖在特定時刻的實例化快照，可用來驗證多重性與關聯設計。"},{"id":"sad_10_1","seq":21,"chapterNum":10,"chapterTitle":"第十講","label":"第 1 題","stem":"Component Diagram（元件圖）主要用來描述什麼？","options":["(A) 單一使用者的心理狀態","(B) 資料欄位的正規化","(C) 硬體耗電曲線","(D) 軟體元件、提供／需要的介面及其依賴"],"correct":3,"ansLetter":"D","answer":"(D)。元件圖著重可替換的軟體模組、介面與高層依賴關係。"},{"id":"sad_10_2","seq":22,"chapterNum":10,"chapterTitle":"第十講","label":"第 2 題","stem":"Deployment Diagram（部署圖）中的 Node（節點）代表什麼？","options":["(A) 執行環境或運算資源，如伺服器、裝置或容器執行環境","(B) 一個使用案例","(C) 一項資料屬性","(D) 一條程式註解"],"correct":0,"ansLetter":"A","answer":"(A)。部署圖將軟體製品配置到實體或虛擬執行節點，並呈現節點通訊連結。"},{"id":"sad_10_3","seq":23,"chapterNum":10,"chapterTitle":"第十講","label":"第 3 題","stem":"狀態機圖中 Transition（轉換）標籤的完整格式為何？","options":["(A) 類別／屬性／方法","(B) 事件［守護條件］／效果","(C) 輸入＋處理＋輸出","(D) 節點：元件：製品"],"correct":1,"ansLetter":"B","answer":"(B)。事件觸發轉換，守護條件決定是否可轉換，效果則是轉換時執行的動作。"},{"id":"sad_10_4","seq":24,"chapterNum":10,"chapterTitle":"第十講","label":"第 4 題","stem":"下列何種對象最適合以 State Machine Diagram（狀態機圖）建模？","options":["(A) 沒有生命週期差異的常數表","(B) 單純的公司地址","(C) 具有待付款、已付款、已出貨、已完成等狀態的訂單","(D) 字型清單"],"correct":2,"ansLetter":"C","answer":"(C)。狀態機圖適合具有明確狀態、事件與合法轉換規則的物件生命週期。"},{"id":"sad_10_5","seq":25,"chapterNum":10,"chapterTitle":"第十講","label":"第 5 題","stem":"Communication Diagram（通訊圖）相較於循序圖，最強調哪一面向？","options":["(A) 訊息的精確時間軸","(B) 物件的資料欄位型別","(C) 硬體故障率","(D) 物件間的結構連結與協作網絡"],"correct":3,"ansLetter":"D","answer":"(D)。通訊圖以二維物件網絡呈現連結，並用訊息序號補充時序。"},{"id":"sad_10_6","seq":26,"chapterNum":10,"chapterTitle":"第十講","label":"第 6 題","stem":"通訊圖的訊息序號「1.2.1」表示什麼？","options":["(A) 處理訊息 1.2 時發送的子訊息","(B) 第 121 個物件","(C) 三個並行伺服器","(D) 系統版本 1.2.1"],"correct":0,"ansLetter":"A","answer":"(A)。巢狀序號呈現呼叫層次；1.2.1 是在訊息 1.2 的處理過程中發出的下一層訊息。"},{"id":"sad_10_7","seq":27,"chapterNum":10,"chapterTitle":"第十講","label":"第 7 題","stem":"需求分析階段要先呈現系統功能範圍，再詳述複雜業務流程，最適合哪一組圖？","options":["(A) 部署圖＋元件圖","(B) 使用案例圖＋活動圖","(C) 物件圖＋設定圖","(D) 套件圖＋時序圖"],"correct":1,"ansLetter":"B","answer":"(B)。使用案例圖界定功能與角色，活動圖則描述流程、決策、並行及例外。"},{"id":"sad_10_8","seq":28,"chapterNum":10,"chapterTitle":"第十講","label":"第 8 題","stem":"設計階段若要同時定義靜態類別結構、物件互動與模組架構，應優先使用哪一組圖？","options":["(A) 使用案例圖、活動圖、物件圖","(B) 部署圖、設定圖、時序圖","(C) 類別圖、循序圖、元件圖","(D) 只有通訊圖"],"correct":2,"ansLetter":"C","answer":"(C)。教材把類別圖、循序圖與元件圖列為設計階段的核心圖表。"},{"id":"sad_10_9","seq":29,"chapterNum":10,"chapterTitle":"第十講","label":"第 9 題","stem":"要規劃伺服器、節點、製品與網路連結，應優先選擇哪一種圖？","options":["(A) 類別圖","(B) 活動圖","(C) 使用案例圖","(D) 部署圖"],"correct":3,"ansLetter":"D","answer":"(D)。部署圖直接描述軟體製品如何配置於實際執行環境。"},{"id":"sad_10_10","seq":30,"chapterNum":10,"chapterTitle":"第十講","label":"第 10 題","stem":"若建模目的為描述物件生命週期中的狀態變化，圖表選擇決策應指向何者？","options":["(A) 狀態機圖","(B) 元件圖","(C) 套件圖","(D) 使用案例圖"],"correct":0,"ansLetter":"A","answer":"(A)。圖表選擇應由溝通目的決定；狀態變化與合法轉換最適合狀態機圖。"},{"id":"sad_11_1","seq":31,"chapterNum":11,"chapterTitle":"第十一講","label":"第 1 題","stem":"在 DFD 中，Process（處理程序）的命名原則通常為何？","options":["(A) 只用編號","(B) 使用「動詞＋受詞」描述資料轉換","(C) 只用形容詞","(D) 使用資料表實體名稱"],"correct":1,"ansLetter":"B","answer":"(B)。處理程序表示對資料執行的動作，因此用動詞加受詞；資料流則用名詞片語。"},{"id":"sad_11_2","seq":32,"chapterNum":11,"chapterTitle":"第十一講","label":"第 2 題","stem":"Context Diagram（情境圖）的主要特徵為何？","options":["(A) 列出所有資料庫索引","(B) 只描述程式碼函式","(C) 一定包含 5 至 9 個內部子程序","(D) 把整個系統視為單一 Process 0，只呈現外部實體與資料流"],"correct":3,"ansLetter":"D","answer":"(D)。情境圖以最高層次確立系統邊界，內部細節留待 Level-1 之後展開。"},{"id":"sad_11_3","seq":33,"chapterNum":11,"chapterTitle":"第十一講","label":"第 3 題","stem":"Data Dictionary（資料字典）與 DFD 的關係，何者正確？","options":["(A) 資料字典只記錄員工名單","(B) 兩者完全獨立","(C) DFD 呈現流動，資料字典定義資料元素、資料流與資料儲存的規格","(D) 資料字典只用於畫網路拓撲"],"correct":2,"ansLetter":"C","answer":"(C)。資料字典提供集中且一致的資料定義，是 DFD 的文字規格補充。"},{"id":"sad_11_4","seq":34,"chapterNum":11,"chapterTitle":"第十一講","label":"第 4 題","stem":"每月底集中計算所有員工薪資，最符合哪種資料處理方式？","options":["(A) Batch Processing（批次處理）","(B) 硬即時處理","(C) 互動式 OLAP","(D) 事件溯源"],"correct":0,"ansLetter":"A","answer":"(A)。批次處理將一段時間累積的資料在排定時間集中執行，適合薪資、帳單與 ETL。"},{"id":"sad_11_5","seq":35,"chapterNum":11,"chapterTitle":"第十一講","label":"第 5 題","stem":"ER 模型中的多對多（M:N）關係轉為關聯式資料庫時，通常如何實作？","options":["(A) 把兩個實體刪除","(B) 建立關聯表，分別以外鍵連至兩端實體","(C) 只在其中一表存放逗號分隔清單","(D) 不建立任何鍵"],"correct":1,"ansLetter":"B","answer":"(B)。M:N 關係需轉成中介關聯表，並可在其中保存關係本身的屬性。"},{"id":"sad_11_6","seq":36,"chapterNum":11,"chapterTitle":"第十一講","label":"第 6 題","stem":"Weak Entity（弱實體）的識別與存在通常依賴什麼？","options":["(A) 任意的畫面顏色","(B) 網路頻寬","(C) 完全無關的外部檔案","(D) 擁有者實體及其識別關係"],"correct":3,"ansLetter":"D","answer":"(D)。弱實體不能只靠自身部分鍵唯一識別，須結合擁有者的鍵。"},{"id":"sad_11_7","seq":37,"chapterNum":11,"chapterTitle":"第十一講","label":"第 7 題","stem":"First Normal Form（第一正規化，1NF）最主要的要求為何？","options":["(A) 所有欄位都允許重複群組","(B) 移除所有主鍵","(C) 每個欄位值皆為不可再分的原子值，沒有重複群組","(D) 每張表只能一欄"],"correct":2,"ansLetter":"C","answer":"(C)。1NF 消除多值欄位與重複群組，使每個儲存格只含單一原子值。"},{"id":"sad_11_8","seq":38,"chapterNum":11,"chapterTitle":"第十一講","label":"第 8 題","stem":"Second Normal Form（第二正規化，2NF）在 1NF 基礎上還要求什麼？","options":["(A) 非鍵屬性完全依賴整個候選鍵，消除部分相依","(B) 所有欄位都依賴部分複合鍵","(C) 允許任意遞移相依","(D) 移除所有外鍵"],"correct":0,"ansLetter":"A","answer":"(A)。2NF 特別處理複合鍵中的部分相依，確保非鍵屬性依賴完整鍵。"},{"id":"sad_11_9","seq":39,"chapterNum":11,"chapterTitle":"第十一講","label":"第 9 題","stem":"Third Normal Form（第三正規化，3NF）主要消除哪一問題？","options":["(A) 主鍵唯一性","(B) 非鍵屬性對鍵的遞移相依","(C) 所有索引","(D) 每一筆交易"],"correct":1,"ansLetter":"B","answer":"(B)。3NF 要求非鍵屬性只依賴鍵，不透過另一非鍵屬性間接依賴。"},{"id":"sad_11_10","seq":40,"chapterNum":11,"chapterTitle":"第十一講","label":"第 10 題","stem":"下列哪一個 SQL 指令屬於 DDL（資料定義語言）？","options":["(A) SELECT","(B) COMMIT","(C) GRANT","(D) CREATE TABLE"],"correct":3,"ansLetter":"D","answer":"(D)。DDL 用於定義資料庫物件；CREATE、ALTER、DROP 都屬此類。"},{"id":"sad_12_1","seq":41,"chapterNum":12,"chapterTitle":"第十二講","label":"第 1 題","stem":"RBAC（角色型存取控制）落實 Principle of Least Privilege（最小權限原則）的做法為何？","options":["(A) 所有帳號一律授予 DBA 權限","(B) 應用程式直接使用 root 帳號","(C) 依工作角色授予完成任務所需的最低權限","(D) 永久保留離職者帳號"],"correct":2,"ansLetter":"C","answer":"(C)。RBAC 先定義角色權限，再將使用者指派給角色；權限應不多也不少。"},{"id":"sad_12_2","seq":42,"chapterNum":12,"chapterTitle":"第十二講","label":"第 2 題","stem":"防止 SQL Injection（SQL 注入）最根本的程式設計措施為何？","options":["(A) 使用參數化查詢或 Prepared Statement（預備語句）","(B) 直接串接使用者輸入","(C) 關閉所有日誌","(D) 只把 SQL 改成大寫"],"correct":0,"ansLetter":"A","answer":"(A)。參數化查詢把 SQL 結構與資料值分離，使輸入始終被視為資料。"},{"id":"sad_12_3","seq":43,"chapterNum":12,"chapterTitle":"第十二講","label":"第 3 題","stem":"Transparent Data Encryption（透明資料加密，TDE）的主要保護範圍為何？","options":["(A) 防止所有合法查詢看到資料","(B) 取代密碼雜湊","(C) 自動刪除備份","(D) 加密磁碟上的資料檔與日誌，防止直接讀取儲存媒體"],"correct":3,"ansLetter":"D","answer":"(D)。TDE 對應用透明，保護靜態資料檔；但無法阻止已授權使用者查詢明文。"},{"id":"sad_12_4","seq":44,"chapterNum":12,"chapterTitle":"第十二講","label":"第 4 題","stem":"資料庫 Audit Log（稽核日誌）最重要的內容與保護方式為何？","options":["(A) 只記錄資料庫版本且允許任意刪除","(B) 記錄誰在何時從何處做了何種操作，並送往受保護的獨立日誌系統","(C) 只記錄成功登入","(D) 與正式資料放在同一可修改欄位"],"correct":1,"ansLetter":"B","answer":"(B)。完整且防竄改的稽核軌跡支援事件調查、合規稽核與異常偵測。"},{"id":"sad_12_5","seq":45,"chapterNum":12,"chapterTitle":"第十二講","label":"第 5 題","stem":"下列哪一項最能區分 OLTP 與 OLAP？","options":["(A) OLTP 只處理歷史聚合，OLAP 只處理即時交易","(B) 兩者使用情境完全相同","(C) OLTP 支援高頻短交易；OLAP 支援大量歷史資料的複雜聚合分析","(D) OLAP 不需要任何資料"],"correct":2,"ansLetter":"C","answer":"(C)。OLTP 著重日常交易與一致性，OLAP 著重決策支援與多維分析。"},{"id":"sad_12_6","seq":46,"chapterNum":12,"chapterTitle":"第十二講","label":"第 6 題","stem":"Star Schema（星形結構）中心的 Fact Table（事實表）通常包含什麼？","options":["(A) 數值度量及指向各維度表的外鍵","(B) 只有使用者密碼","(C) 只有程式碼註解","(D) 所有非結構化影片"],"correct":0,"ansLetter":"A","answer":"(A)。事實表記錄業務事件與可聚合度量，維度表則提供日期、產品、地區等描述脈絡。"},{"id":"sad_12_7","seq":47,"chapterNum":12,"chapterTitle":"第十二講","label":"第 7 題","stem":"Snowflake Schema（雪花結構）相較於星形結構的主要特性為何？","options":["(A) 完全沒有維度表","(B) 查詢一定不需 JOIN","(C) 所有資料都放在單一事實表","(D) 將維度進一步正規化，減少冗餘但增加 JOIN 與模型複雜度"],"correct":3,"ansLetter":"D","answer":"(D)。雪花結構能改善維度維護與冗餘，但分析查詢往往需要更多連接。"},{"id":"sad_12_8","seq":48,"chapterNum":12,"chapterTitle":"第十二講","label":"第 8 題","stem":"ETL 的正確順序與意義為何？","options":["(A) Evaluate、Test、Launch","(B) Extract（抽取）、Transform（轉換）、Load（載入）","(C) Encode、Transfer、Link","(D) Enter、Track、Log"],"correct":1,"ansLetter":"B","answer":"(B)。ETL 從來源取出資料，進行清洗整合與規則轉換，再載入目標倉儲。"},{"id":"sad_12_9","seq":49,"chapterNum":12,"chapterTitle":"第十二講","label":"第 9 題","stem":"Data Lake（資料湖）的 Schema on Read（讀取時定義結構）表示什麼？","options":["(A) 資料載入前必須完全正規化","(B) 只可存放關聯表","(C) 原始資料先保存，使用或分析時再套用結構","(D) 所有資料不得建立目錄"],"correct":2,"ansLetter":"C","answer":"(C)。資料湖能保存結構化、半結構化與非結構化資料，彈性來自讀取時解讀 Schema。"},{"id":"sad_12_10","seq":50,"chapterNum":12,"chapterTitle":"第十二講","label":"第 10 題","stem":"Lakehouse（湖倉一體）技術主要用來改善傳統資料湖的哪一問題？","options":["(A) 加入 ACID、Schema 演進與治理能力，避免資料湖淪為資料沼澤","(B) 移除所有元資料","(C) 禁止歷史版本查詢","(D) 只允許手動複製檔案"],"correct":0,"ansLetter":"A","answer":"(A)。Delta Lake、Iceberg、Hudi 等在物件儲存上補強可靠性、治理與高效更新能力。"},{"id":"sad_13_1","seq":51,"chapterNum":13,"chapterTitle":"第十三講","label":"第 1 題","stem":"系統設計的核心目標為何？","options":["(A) 只滿足畫面配色需求","(B) 同時滿足功能性需求與效能、可靠性、安全性等非功能性需求","(C) 只選擇最新程式語言","(D) 只降低伺服器數量"],"correct":1,"ansLetter":"B","answer":"(B)。設計須把「做什麼」與「做得多好」一併轉化為可實作的架構與模組方案。"},{"id":"sad_13_2","seq":52,"chapterNum":13,"chapterTitle":"第十三講","label":"第 2 題","stem":"Architectural Design（架構設計）與 Detailed Design（詳細設計）的主要差異為何？","options":["(A) 兩者只差文件字型","(B) 詳細設計的影響必定比架構設計更全局","(C) 架構設計只處理單一函式","(D) 架構設計關注全局結構；詳細設計關注模組內部、演算法與介面"],"correct":3,"ansLetter":"D","answer":"(D)。架構決策影響整體且後期變更成本高；詳細設計在架構約束下細化單一模組。"},{"id":"sad_13_3","seq":53,"chapterNum":13,"chapterTitle":"第十三講","label":"第 3 題","stem":"下列何種組合最符合良好的模組化設計？","options":["(A) High Cohesion（高內聚）與 Low Coupling（低耦合）","(B) 低內聚與高耦合","(C) 偶然內聚與內容耦合","(D) 共用全域資料與跨模組跳轉"],"correct":0,"ansLetter":"A","answer":"(A)。高內聚使模組職責集中，低耦合使模組可獨立修改、測試與替換。"},{"id":"sad_13_4","seq":54,"chapterNum":13,"chapterTitle":"第十三講","label":"第 4 題","stem":"典型 Layered Architecture（分層架構）的核心溝通原則為何？","options":["(A) 每一層可任意修改其他層內部資料","(B) 所有層直接存取資料庫","(C) 依關注點分層，上層透過介面使用下層服務並限制層間依賴","(D) 每層都必須部署在不同國家"],"correct":2,"ansLetter":"C","answer":"(C)。分層架構以關注點分離與透明介面降低層間耦合。"},{"id":"sad_13_5","seq":55,"chapterNum":13,"chapterTitle":"第十三講","label":"第 5 題","stem":"Microservices Architecture（微服務架構）拆分服務時，教材建議優先依據什麼？","options":["(A) 原始碼檔案行數","(B) DDD 的 Bounded Context（界限上下文）與明確業務能力","(C) 每個服務只能一個函式","(D) 所有服務共用同一資料表"],"correct":1,"ansLetter":"B","answer":"(B)。服務應有清楚業務邊界並可由小型團隊獨立擁有、部署與演進。"},{"id":"sad_13_6","seq":56,"chapterNum":13,"chapterTitle":"第十三講","label":"第 6 題","stem":"Event-Driven Architecture（事件驅動架構）的主要溝通方式為何？","options":["(A) 所有元件共用全域變數","(B) 每個元件同步直接呼叫所有其他元件","(C) 禁止非同步處理","(D) 元件發布並訂閱狀態變化事件，以降低直接耦合"],"correct":3,"ansLetter":"D","answer":"(D)。事件是已發生之重要狀態變化，生產者與消費者可透過事件匯流排解耦。"},{"id":"sad_13_7","seq":57,"chapterNum":13,"chapterTitle":"第十三講","label":"第 7 題","stem":"為何輸入驗證必須同時保留前端與後端驗證？","options":["(A) 前端提供即時回饋，後端則是不可被省略的安全與資料完整性防線","(B) 只為增加程式碼量","(C) 後端驗證可完全由 CSS 取代","(D) 前端驗證絕不可能被繞過"],"correct":0,"ansLetter":"A","answer":"(A)。用戶端驗證改善體驗，但可被繞過，因此伺服器端仍必須重新驗證。"},{"id":"sad_13_8","seq":58,"chapterNum":13,"chapterTitle":"第十三講","label":"第 8 題","stem":"只呈現偏離正常門檻的庫存、品質或績效項目，屬於哪一類報表？","options":["(A) 查詢式報表","(B) 彙總式報表","(C) 例外式報表","(D) 原始碼報表"],"correct":2,"ansLetter":"C","answer":"(C)。例外式報表聚焦異常與預警，降低管理者面對的資訊量。"},{"id":"sad_13_9","seq":59,"chapterNum":13,"chapterTitle":"第十三講","label":"第 9 題","stem":"Shneiderman 的「提供有意義的回饋」法則，最符合哪一做法？","options":["(A) 重要操作完成後不顯示任何訊息","(B) 立即告知具體結果，例如訂單編號與後續處理狀態","(C) 只顯示不可理解的錯誤碼","(D) 以不同頁面使用不同術語"],"correct":1,"ansLetter":"B","answer":"(B)。系統應依操作重要性提供即時、清楚且具體的回饋，使使用者確認系統狀態。"},{"id":"sad_13_10","seq":60,"chapterNum":13,"chapterTitle":"第十三講","label":"第 10 題","stem":"WCAG 的 POUR 四原則包含哪一組？","options":["(A) 快速、便宜、封閉、固定","(B) 公開、私有、保護、套件","(C) 規劃、分析、設計、部署","(D) Perceivable、Operable、Understandable、Robust（可感知、可操作、可理解、健壯）"],"correct":3,"ansLetter":"D","answer":"(D)。POUR 是 Web 無障礙設計的核心組織原則。"},{"id":"sad_14_1","seq":61,"chapterNum":14,"chapterTitle":"第十四講","label":"第 1 題","stem":"CIA Triad（CIA 三元組）中的 Confidentiality（機密性）是指什麼？","options":["(A) 資訊只能由授權對象存取，防止未授權洩露","(B) 資料永遠不得備份","(C) 所有服務全年無停機","(D) 資料不可被任何人修改，包括授權者"],"correct":0,"ansLetter":"A","answer":"(A)。機密性可透過加密、存取控制與資料遮罩等機制維護。"},{"id":"sad_14_2","seq":62,"chapterNum":14,"chapterTitle":"第十四講","label":"第 2 題","stem":"Authentication（身分驗證）與 Authorization（授權）的正確差異為何？","options":["(A) 兩者完全相同","(B) 授權先確認密碼，驗證才決定權限","(C) 驗證確認「你是誰」；授權決定「你可以做什麼」","(D) 身分驗證只用於資料庫索引"],"correct":2,"ansLetter":"C","answer":"(C)。系統通常先驗證身分，再依角色或屬性判斷可存取的資源與操作。"},{"id":"sad_14_3","seq":63,"chapterNum":14,"chapterTitle":"第十四講","label":"第 3 題","stem":"防止 SQL Injection（SQL 注入）的首要措施為何？","options":["(A) 把錯誤訊息改成紅色","(B) 使用參數化查詢，避免把輸入直接串接進 SQL","(C) 只增加前端動畫","(D) 允許應用程式以 DBA 帳號連線"],"correct":1,"ansLetter":"B","answer":"(B)。參數化查詢固定查詢結構，搭配最小權限與多層防禦可降低注入風險。"},{"id":"sad_14_4","seq":64,"chapterNum":14,"chapterTitle":"第十四講","label":"第 4 題","stem":"下列哪一個 REST API 設計較符合教材規範？","options":["(A) GET /deleteUser/10","(B) POST /getUsers","(C) GET /userProfilesList","(D) GET /users/10/orders"],"correct":3,"ansLetter":"D","answer":"(D)。REST 以名詞資源與標準 HTTP 動詞表達操作，路徑採小寫與複數名詞。"},{"id":"sad_14_5","seq":65,"chapterNum":14,"chapterTitle":"第十四講","label":"第 5 題","stem":"依 Semantic Versioning（語意化版本），哪一種變更應提升 MAJOR 版本？","options":["(A) 不向後相容的重大 API 變更","(B) 只修正文句拼字","(C) 新增向後相容的可選功能","(D) 只更新內部註解"],"correct":0,"ansLetter":"A","answer":"(A)。MAJOR 表破壞相容性的變更；MINOR 為向後相容的新功能；PATCH 為修正。"},{"id":"sad_14_6","seq":66,"chapterNum":14,"chapterTitle":"第十四講","label":"第 6 題","stem":"需要微服務間高效能、強型別契約及雙向串流時，哪一種 API 技術最合適？","options":["(A) 純 HTML 表單","(B) REST over XML only","(C) gRPC","(D) CSV 檔案交換"],"correct":2,"ansLetter":"C","answer":"(C)。gRPC 以 HTTP/2 與 Protocol Buffers 提供高效能、強型別及串流能力。"},{"id":"sad_14_7","seq":67,"chapterNum":14,"chapterTitle":"第十四講","label":"第 7 題","stem":"API Gateway（API 閘道器）的主要功能組合為何？","options":["(A) 只保存原始碼","(B) 統一入口、路由、認證、限流、負載均衡與監控","(C) 只負責桌面排版","(D) 取代所有後端服務的業務邏輯"],"correct":1,"ansLetter":"B","answer":"(B)。API 閘道器集中處理跨切面關注點，使後端服務專注於業務能力。"},{"id":"sad_14_8","seq":68,"chapterNum":14,"chapterTitle":"第十四講","label":"第 8 題","stem":"Serverless／FaaS 最適合下列哪一情境？","options":["(A) 須長時間保持常駐且極低延遲的核心交易","(B) 固定高負載且毫無事件觸發","(C) 只能部署大型單體","(D) 檔案上傳後觸發圖片壓縮等不規則事件工作負載"],"correct":3,"ansLetter":"D","answer":"(D)。Serverless 適合事件驅動、低頻或不規則工作，但須考量冷啟動與供應商綁定。"},{"id":"sad_14_9","seq":69,"chapterNum":14,"chapterTitle":"第十四講","label":"第 9 題","stem":"Recovery Time Objective（RTO）與 Recovery Point Objective（RPO）的正確解釋為何？","options":["(A) RTO 是最長可接受恢復時間；RPO 是最多可接受的資料損失時間","(B) RTO 是資料欄位數；RPO 是伺服器數","(C) 兩者都是密碼長度","(D) RTO 只衡量成本，RPO 只衡量速度"],"correct":0,"ansLetter":"A","answer":"(A)。RTO 關注服務恢復多久，RPO 關注可回復到多近的資料時間點。"},{"id":"sad_14_10","seq":70,"chapterNum":14,"chapterTitle":"第十四講","label":"第 10 題","stem":"Circuit Breaker（斷路器）進入 Open（開路）狀態時，應如何處理後續請求？","options":["(A) 無限重試下游服務","(B) 讓所有請求永久等待","(C) 快速失敗並回傳降級結果，冷卻後再以半開狀態試探","(D) 刪除所有資料"],"correct":2,"ansLetter":"C","answer":"(C)。斷路器以快速失敗防止資源耗盡與級聯故障，半開狀態用少量請求探測恢復。"}];
+    const STORAGE_KEY = "sad_8_14_quiz_v1";
+
+    let state = loadState();
+    let mode = "quiz";
+    let shuffled = false;
+    let showAllListAns = false;
+    let currentIndex = 0;
+    let filtered = [];
+    let revealedMap = {};
+    let selectedMap = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { results: {}, starred: {} };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function applyFilters(resetIdx = true) {
+      const ch = document.getElementById("chapterFilter").value;
+      const sc = document.getElementById("scopeFilter").value;
+
+      filtered = QUESTIONS.filter(q => {
+        if (ch !== "all" && String(q.chapterNum) !== ch) return false;
+        const res = state.results[q.id];
+        if (sc === "unanswered" && res) return false;
+        if (sc === "wrong" && res !== "wrong") return false;
+        if (sc === "starred" && !state.starred[q.id]) return false;
+        return true;
+      });
+
+      if (shuffled) {
+        for (let i = filtered.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+        }
+      }
+      if (resetIdx) currentIndex = 0;
+      if (currentIndex >= filtered.length) currentIndex = Math.max(0, filtered.length - 1);
+      render();
+    }
+
+    function renderStats() {
+      const total = QUESTIONS.length;
+      const resVals = Object.values(state.results);
+      const answered = resVals.length;
+      const right = resVals.filter(v => v === "right").length;
+      const wrong = resVals.filter(v => v === "wrong").length;
+      const starred = Object.values(state.starred).filter(Boolean).length;
+      const acc = answered ? Math.round((right / answered) * 100) : 0;
+      document.getElementById("statsBar").innerHTML = `
+        <span class="stat-pill">已練 ${answered} / ${total}</span>
+        <span class="stat-pill">正確率 ${acc}%</span>
+        <span class="stat-pill">錯題 ${wrong}</span>
+        <span class="stat-pill">收藏 ${starred}</span>
+      `;
+    }
+
+    function renderQuestionCard(q, idxInList, isListMode) {
+      const res = state.results[q.id];
+      const isStarred = !!state.starred[q.id];
+      const isRevealed = isListMode ? (showAllListAns || !!revealedMap[q.id]) : !!revealedMap[q.id];
+      const userPick = selectedMap[q.id];
+
+      let statusBadge = "";
+      if (res === "right") statusBadge = `<span class="badge badge-done">✓ 已答對</span>`;
+      else if (res === "wrong") statusBadge = `<span class="badge badge-wrong">✗ 錯題本</span>`;
+
+      let optsHtml = `<div class="options-list">`;
+      q.options.forEach((opt, i) => {
+        let cls = "opt-btn";
+        if (isRevealed) {
+          if (i === q.correct) cls += " correct";
+          else if (userPick === i && i !== q.correct) cls += " wrong";
+        }
+        optsHtml += `<button class="${cls}" ${isRevealed ? "disabled" : ""} onclick="answerMC('${q.id}', ${i})">${escHtml(opt)}</button>`;
+      });
+      optsHtml += `</div>`;
+
+      if (!isRevealed) {
+        optsHtml += `<div class="btn-group"><button onclick="toggleReveal('${q.id}')">直接看解答</button></div>`;
+      }
+
+      let ansHtml = "";
+      if (isRevealed) {
+        let boxCls = "answer-box";
+        let titleText = "參考解答與解析";
+        if (userPick !== undefined) {
+          if (userPick === q.correct) {
+            boxCls += " ok-box";
+            titleText = "✓ 答對了！解析";
+          } else {
+            boxCls += " err-box";
+            titleText = "✗ 答錯了，已自動加入錯題本";
+          }
+        }
+        ansHtml = `
+          <div class="${boxCls}">
+            <span class="answer-title">${titleText}</span>
+            <div>${escHtml(q.answer)}</div>
+          </div>
+          ${userPick !== undefined ? `<div class="self-grade"><button onclick="retryQ('${q.id}')">重作這題</button></div>` : ""}
+        `;
+      }
+
+      return `
+        <div class="q-card">
+          <div class="q-meta">
+            <div class="badges">
+              <span class="badge badge-ch">${escHtml(q.chapterTitle)}</span>
+              <span class="badge badge-num">${escHtml(q.label)}</span>
+              ${statusBadge}
+            </div>
+            <button class="star-btn ${isStarred ? "starred" : ""}" onclick="toggleStar('${q.id}')">${isStarred ? "★ 已收藏" : "☆ 收藏"}</button>
+          </div>
+          <p class="q-stem"><span class="q-label">${idxInList + 1}.</span>${escHtml(q.stem)}</p>
+          ${optsHtml}
+          ${ansHtml}
+        </div>
+      `;
+    }
+
+    function render() {
+      renderStats();
+      const main = document.getElementById("mainArea");
+      document.getElementById("toggleAllAnsBtn").style.display = mode === "list" ? "inline-block" : "none";
+      document.getElementById("toggleAllAnsBtn").textContent = showAllListAns ? "全部收合解答" : "全部展開解答";
+
+      if (filtered.length === 0) {
+        main.innerHTML = `<div class="panel empty-state">目前篩選條件下沒有題目，請切換其他條件。</div>`;
+        return;
+      }
+
+      if (mode === "quiz") {
+        const q = filtered[currentIndex];
+        const pct = Math.round(((currentIndex + 1) / filtered.length) * 100);
+        main.innerHTML = `
+          <div class="progress-wrap">
+            <span>第 ${currentIndex + 1} / ${filtered.length} 題</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span>${pct}%</span>
+          </div>
+          ${renderQuestionCard(q, currentIndex, false)}
+          <div class="nav-row">
+            <button onclick="prevQ()" ${currentIndex === 0 ? "disabled" : ""}>← 上一題</button>
+            <button class="primary" onclick="nextQ()" ${currentIndex >= filtered.length - 1 ? "disabled" : ""}>下一題 →</button>
+          </div>
+          <div class="shortcut-hint">鍵盤快捷鍵：A–D 或 1–4 選選項 ｜ Space 展開解答 ｜ ← / → 切換題目</div>
+        `;
+      } else {
+        let htmlStr = `<div class="progress-wrap"><span>共篩選出 ${filtered.length} 題</span></div>`;
+        filtered.forEach((q, idx) => { htmlStr += renderQuestionCard(q, idx, true); });
+        main.innerHTML = htmlStr;
+      }
+    }
+
+    window.answerMC = function(id, pick) {
+      const q = QUESTIONS.find(x => x.id === id);
+      selectedMap[id] = pick;
+      revealedMap[id] = true;
+      state.results[id] = (pick === q.correct) ? "right" : "wrong";
+      saveState();
+      render();
+    };
+
+    window.toggleReveal = function(id) {
+      revealedMap[id] = !revealedMap[id];
+      render();
+    };
+
+    window.retryQ = function(id) {
+      delete selectedMap[id];
+      delete revealedMap[id];
+      render();
+    };
+
+    window.toggleStar = function(id) {
+      state.starred[id] = !state.starred[id];
+      saveState();
+      render();
+    };
+
+    window.prevQ = function() {
+      if (currentIndex > 0) { currentIndex--; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    };
+
+    window.nextQ = function() {
+      if (currentIndex < filtered.length - 1) { currentIndex++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    };
+
+    ["chapterFilter", "scopeFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => applyFilters(true));
+    });
+
+    document.getElementById("modeQuizBtn").addEventListener("click", () => {
+      mode = "quiz";
+      document.getElementById("modeQuizBtn").classList.add("active");
+      document.getElementById("modeListBtn").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("modeListBtn").addEventListener("click", () => {
+      mode = "list";
+      document.getElementById("modeListBtn").classList.add("active");
+      document.getElementById("modeQuizBtn").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      shuffled = !shuffled;
+      document.getElementById("shuffleBtn").classList.toggle("active", shuffled);
+      applyFilters(true);
+    });
+
+    document.getElementById("toggleAllAnsBtn").addEventListener("click", () => {
+      showAllListAns = !showAllListAns;
+      render();
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      if (confirm("確定要清除所有作答紀錄、錯題本與收藏嗎？")) {
+        state = { results: {}, starred: {} };
+        revealedMap = {};
+        selectedMap = {};
+        saveState();
+        applyFilters(true);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (mode !== "quiz" || filtered.length === 0) return;
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      const q = filtered[currentIndex];
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowRight") nextQ();
+      else if (e.key === "ArrowLeft") prevQ();
+      else if (e.key === " ") { e.preventDefault(); toggleReveal(q.id); }
+      else if (!revealedMap[q.id]) {
+        const map = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+        if (map[k] !== undefined) answerMC(q.id, map[k]);
+      }
+    });
+
+    applyFilters(true);
+  </script>
+</body>
+</html>
